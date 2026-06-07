@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Video - ENJOY</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="logo">ENJOY</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="upload.html">Upload</a>
+            <a href="profile.html">My Photos</a>
+            <a href="about.html">About Us</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="upload-section">
+            <h2>Upload Your Video</h2>
+            <p>Your video will be reviewed by our admin team before being published.</p>
+            
+            <form id="upload-form" class="upload-form">
+                <div class="form-group">
+                    <label for="video-title">Video Title</label>
+                    <input type="text" id="video-title" name="title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-file">Select Video File</label>
+                    <input type="file" id="video-file" name="video" accept="video/*" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-description">Description</label>
+                    <textarea id="video-description" name="description" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-tags">Tags (comma separated)</label>
+                    <input type="text" id="video-tags" name="tags">
+                </div>
+                
+                <button type="submit" class="btn btn-upload">Upload Video</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('video-title').value;
+            const file = document.getElementById('video-file').files[0];
+            
+            if (file && title) {
+                alert(`Thank you! Your video '${title}' has been submitted for admin review.\n\nIn a real application, this would upload to our servers and notify the admin team.`);
+                this.reset();
+            }
+        });
+    </script>
+</body>
+</html>

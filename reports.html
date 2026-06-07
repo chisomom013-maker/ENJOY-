@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - ENJOY Admin</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .admin-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #e91e63;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f4f4f4;
+        }
+
+        .report-title {
+            color: #e91e63;
+            margin: 0;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .chart {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #f8bbd0, #e91e63);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            width: 50px;
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .metric-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .metric-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filters select {
+            padding: 0.8rem;
+            border: 2px solid #e91e63;
+            border-radius: 6px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ENJOY Admin</div>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="users.html">Users</a>
+            <a href="reports.html">Reports</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="admin-container">
+            <h1 class="admin-header">Reports & Analytics</h1>
+            
+            <div class="filters">
+                <select id="time-range" onchange="updateReports()">
+                    <option value="7">Last 7 days</option>
+                    <option value="30" selected>Last 30 days</option>
+                    <option value="90">Last 3 months</option>
+                    <option value="365">Last year</option>
+                </select>
+                
+                <select id="report-type" onchange="updateReports()">
+                    <option value="engagement" selected>Engagement</option>
+                    <option value="growth">User Growth</option>
+                    <option value="content">Content Performance</option>
+                </select>
+            </div>
+
+            <div class="metrics">
+                <div class="metric-card">
+                    <div class="metric-number" id="total-views">152,340</div>
+                    <div class="metric-label">Total Views</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-number" id="new-users">1,240</div>
+                    <div class="metric-label">New Users</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-number" id="total-likes">89,560</div>
+                    <div class="metric-label">Total Likes</div>
+                </div>
+            </div>
+
+            <div class="report-card">
+                <div class="report-header">
+                    <h2 class="report-title">Daily Video Views</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart" id="views-chart"></div>
+                </div>
+            </div>
+
+            <div class="report-card">
+                <div class="report-header">
+                    <h2 class="report-title">User Engagement</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart" id="engagement-chart"></div>
+                </div>
+            </div>
+
+            <div class="report-card">
+                <div class="report-header">
+                    <h2 class="report-title">Content Uploads</h2>
+                </div>
+                <div class="chart-container">
+                    <div class="chart" id="uploads-chart"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Sample data for charts
+        const chartData = {
+            views: [1200, 1800, 1500, 2200, 2800, 3500, 4200, 3800, 4500, 5200, 4800, 5500, 6200, 5800, 6500],
+            engagement: [45, 52, 48, 58, 65, 72, 80, 75, 82, 88, 85, 90, 95, 92, 98],
+            uploads: [24, 32, 28, 40, 48, 55, 62, 58, 65, 72, 68, 75, 82, 78, 85]
+        };
+
+        // Load reports on page load
+        document.addEventListener('DOMContentLoaded', loadReports);
+
+        function loadReports() {
+            renderChart('views-chart', chartData.views, 'Views');
+            renderChart('engagement-chart', chartData.engagement, 'Engagement Rate (%)');
+            renderChart('uploads-chart', chartData.uploads, 'Uploads');
+        }
+
+        function renderChart(chartId, data, label) {
+            const chart = document.getElementById(chartId);
+            chart.innerHTML = '';
+            
+            // Add horizontal lines
+            for (let i = 0; i < 5; i++) {
+                const line = document.createElement('div');
+                line.className = 'chart-line';
+                line.style.bottom = `${i * 25}%`;
+                chart.appendChild(line);
+            }
+            
+            // Find max value for scaling
+            const maxValue = Math.max(...data);
+            
+            // Create bars
+            data.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                
+                // Position and size the bar
+                const height = (value / maxValue) * 80; // Max height 80% of chart
+                bar.style.height = `${height}%`;
+                bar.style.left = `${(index * 60) + 20}px`;
+                
+                // Add label
+                const labelEl = document.createElement('div');
+                labelEl.className = 'chart-label';
+                labelEl.style.left = `${(index * 60) + 20}px`;
+                labelEl.textContent = index + 1;
+                
+                chart.appendChild(bar);
+                chart.appendChild(labelEl);
+            });
+        }
+
+        function updateReports() {
+            const timeRange = document.getElementById('time-range').value;
+            const reportType = document.getElementById('report-type').value;
+            
+            // In a real app, this would fetch new data based on the filters
+            alert(`Updating reports for ${timeRange} days, ${reportType} type`);
+            
+            // For demo purposes, just reload with sample data
+            loadReports();
+        }
+    </script>
+</body>
+</html>
